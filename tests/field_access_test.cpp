@@ -1,6 +1,7 @@
-#include <iostream>
+#include <array>
 
-#include <cassert>
+#include <cstdint>
+#include <gtest/gtest.h>
 #include <vrtigo.hpp>
 
 using namespace vrtigo;
@@ -12,71 +13,54 @@ using namespace vrtigo::field;
 // Detailed FieldProxy tests are in tests/cif/proxy_test.cpp
 // =============================================================================
 
-int main() {
-    // Test packet with multiple fields using new field-based API
+class FieldAccessTest : public ::testing::Test {
+protected:
+    // Test packet with multiple fields using the field-based API
     // Note: Context packets always have Stream ID per VITA 49.2 spec
     using TestPacket = typed::ContextPacketBuilder<NoTimestamp,                   // TimestampType
                                                    NoClassId,                     // ClassIdType
                                                    bandwidth, sample_rate, gain>; // Fields
 
+    void SetUp() override {
+        packet[bandwidth].set_value(1'000'000.0);   // 1 MHz
+        packet[sample_rate].set_value(2'000'000.0); // 2 MSPS
+        packet[gain].set_encoded(42U);              // Gain has no interpreted support
+    }
+
     alignas(4) std::array<uint8_t, TestPacket::size_bytes()> buffer{};
-    TestPacket packet(buffer);
+    TestPacket packet{buffer};
+};
 
-    // =======================================================================
-    // Test set_value() and value() via proxy (interpreted values)
-    // =======================================================================
+TEST_F(FieldAccessTest, SubscriptReturnsProxyWithValues) {
+    auto bw = packet[bandwidth];
+    ASSERT_TRUE(bw.has_value()) << "Bandwidth should be present";
+    EXPECT_EQ(bw.value(), 1'000'000.0);
 
-    packet[bandwidth].set_value(1'000'000.0);   // 1 MHz
-    packet[sample_rate].set_value(2'000'000.0); // 2 MSPS
-    packet[gain].set_encoded(42U);              // Gain has no interpreted support
+    auto sr = packet[sample_rate];
+    ASSERT_TRUE(sr.has_value()) << "Sample rate should be present";
+    EXPECT_EQ(sr.value(), 2'000'000.0);
 
-    // =======================================================================
-    // Test operator[] function
-    // =======================================================================
+    auto g = packet[gain];
+    ASSERT_TRUE(g.has_value()) << "Gain should be present";
+    EXPECT_EQ(g.encoded(), 42U);
+}
 
-    [[maybe_unused]] auto bw = packet[bandwidth];
-    assert(bw.has_value() && "Bandwidth should be present");
-    assert(bw.value() == 1'000'000.0 && "Bandwidth value should match");
+TEST_F(FieldAccessTest, SubscriptPresenceCheck) {
+    EXPECT_TRUE(packet[bandwidth]);
+    EXPECT_TRUE(packet[sample_rate]);
+    EXPECT_TRUE(packet[gain]);
+    EXPECT_FALSE(packet[temperature]);
+}
 
-    [[maybe_unused]] auto sr = packet[sample_rate];
-    assert(sr.has_value() && "Sample rate should be present");
-    assert(sr.value() == 2'000'000.0 && "Sample rate value should match");
+TEST_F(FieldAccessTest, SubscriptWithMissingField) {
+    auto temp = packet[temperature];
+    EXPECT_FALSE(temp.has_value()) << "Temperature should not be present";
+}
 
-    [[maybe_unused]] auto g = packet[gain];
-    assert(g.has_value() && "Gain should be present");
-    assert(g.encoded() == 42U && "Gain value should match");
-
-    // =======================================================================
-    // Test operator[] for presence checking
-    // =======================================================================
-
-    assert(packet[bandwidth] && "operator[] should return true for bandwidth");
-    assert(packet[sample_rate] && "operator[] should return true for sample_rate");
-    assert(packet[gain] && "operator[] should return true for gain");
-    assert(!packet[temperature] && "operator[] should return false for temperature");
-
-    // =======================================================================
-    // Test operator[] with missing field
-    // =======================================================================
-
-    [[maybe_unused]] auto temp = packet[temperature];
-    assert(!temp.has_value() && "Temperature should not be present");
-
-    // =======================================================================
-    // Test make_field_proxy_unchecked() for known field (compile-time packets only)
-    // make_field_proxy_unchecked() returns raw values (Q44.20 for bandwidth)
-    // =======================================================================
-
-    [[maybe_unused]] uint64_t bw_direct = make_field_proxy_unchecked(packet, bandwidth);
+TEST_F(FieldAccessTest, UncheckedAccessReturnsRawValue) {
+    // make_field_proxy_unchecked() is for compile-time packets only and returns
+    // raw values (Q44.20 for bandwidth)
+    uint64_t bw_direct = make_field_proxy_unchecked(packet, bandwidth);
     // 1 MHz in Q44.20 format = 1'000'000 * 1'048'576
-    assert(bw_direct == (1'000'000ULL << 20) &&
-           "make_field_proxy_unchecked should return correct raw value");
-
-    std::cout << "✓ All field access API tests passed!\n";
-    std::cout << "  - operator[] correctly identifies present/absent fields\n";
-    std::cout << "  - operator[] returns FieldProxy with correct values\n";
-    std::cout << "  - make_field_proxy_unchecked() provides zero-overhead access\n";
-    std::cout << "\nNote: Detailed FieldProxy tests are in tests/cif/proxy_test.cpp\n";
-
-    return 0;
+    EXPECT_EQ(bw_direct, 1'000'000ULL << 20);
 }
