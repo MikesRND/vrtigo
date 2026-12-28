@@ -19,7 +19,8 @@ Prebuilt wheels are published for Linux (x86_64 and aarch64) on Python 3.11,
 
 - `DataPacket` and `ContextPacket`: owning packet objects that are safe to retain.
 - `DataPacketView` and `ContextPacketView`: non-owning views created with
-  `parse(bytes)`, with zero-copy payload access through `payload_view`.
+  `parse(bytes)`. `DataPacketView` also provides zero-copy payload access
+  through `payload_view`.
 - `VRTFileReader` and `UDPVRTReader`: read packets from files and UDP sockets.
 - `SampleFramer`: accumulates packet payloads into fixed-size sample frames.
 - `Timestamp`, `Duration`, `SamplePeriod`, `SampleClock` and `StartTime`:
