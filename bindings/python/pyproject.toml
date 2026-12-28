@@ -1,5 +1,5 @@
 [build-system]
-requires = ["scikit-build-core>=0.10", "nanobind>=2.4.0", "numpy>=2.0"]
+requires = ["scikit-build-core>=0.11", "nanobind>=2.4.0", "numpy>=2.0"]
 build-backend = "scikit_build_core.build"
 
 [tool.scikit-build]
@@ -10,9 +10,37 @@ cmake.define.VRTIGO_STANDALONE_PYTHON = "ON"
 [project]
 name = "vrtigo"
 version = "0.3.1" # x-release-please-version
-description = "Python bindings for VRTIGO VRT library"
+description = "Python bindings for VRTigo, a VITA 49.2 VRT packet library"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mike's R&D" }]
+keywords = ["vita49", "vita-49.2", "vrt", "sdr", "rf", "signal-processing"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Telecommunications Industry",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Software Development :: Libraries",
+    "Typing :: Typed",
+]
 requires-python = ">=3.11"
 dependencies = ["numpy>=2.0"]
+
+[project.urls]
+Homepage = "https://github.com/MikesRND/vrtigo"
+Documentation = "https://github.com/MikesRND/vrtigo/blob/main/docs/python-bindings.md"
+Repository = "https://github.com/MikesRND/vrtigo"
+Issues = "https://github.com/MikesRND/vrtigo/issues"
+Changelog = "https://github.com/MikesRND/vrtigo/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
