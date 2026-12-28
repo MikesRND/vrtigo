@@ -3,7 +3,6 @@
 #include <iostream>
 #include <limits>
 
-#include <cassert>
 #include <cmath>
 #include <cstdint>
 #include <gtest/gtest.h>

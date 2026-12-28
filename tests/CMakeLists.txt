@@ -45,8 +45,8 @@ vrtigo_add_gtest(context_variable_test context_variable_test.cpp)
 vrtigo_add_gtest(context_timestamp_test context_timestamp_test.cpp)
 vrtigo_add_gtest(context_integration_test context_integration_test.cpp)
 
-vrtigo_add_test_binary(field_access_test field_access_test.cpp)
-vrtigo_add_test_binary(bitfield_test bitfield_test.cpp)
+vrtigo_add_gtest(field_access_test field_access_test.cpp)
+vrtigo_add_gtest(bitfield_test bitfield_test.cpp)
 
 # Add core tests subdirectory (header decode utilities, etc.)
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/core)
